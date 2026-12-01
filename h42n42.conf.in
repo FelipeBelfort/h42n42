@@ -1,0 +1,27 @@
+<!-- Ocsigen Server configuration template.
+     The Makefile replaces %%PORT%%, %%BUILD%% and %%NAME%% and writes the
+     result to %%BUILD%%/%%NAME%%.conf. -->
+<ocsigen>
+  <server>
+    <!-- No address given: listen on every interface (needed inside Docker) -->
+    <port>%%PORT%%</port>
+    <logdir>%%BUILD%%/log</logdir>
+    <commandpipe>%%BUILD%%/%%NAME%%-cmd</commandpipe>
+    <charset>utf-8</charset>
+
+    <!-- Serves files from a directory as they are -->
+    <extension findlib-package="ocsigenserver.ext.staticmod"/>
+    <!-- Storage backend: the game stores nothing, but Eliom needs one -->
+    <extension findlib-package="ocsipersist-sqlite-config">
+      <database file="%%BUILD%%/data/ocsidb"/>
+    </extension>
+    <extension findlib-package="eliom.server"/>
+
+    <host hostfilter="*" defaulthostname="localhost">
+      <static dir="static"/>                     <!-- CSS, images -->
+      <static dir="%%BUILD%%/www"/>              <!-- %%NAME%%.js -->
+      <eliommodule module="%%BUILD%%/%%NAME%%.cma"/>
+      <eliom/>
+    </host>
+  </server>
+</ocsigen>

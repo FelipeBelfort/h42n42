@@ -1,0 +1,10 @@
+services:
+  h42n42:
+    build: .
+    image: h42n42
+    ports:
+      - "8080:8080"
+    # Small init process as PID 1: forwards signals so "docker compose down"
+    # stops the server at once instead of waiting for the timeout.
+    init: true
+    restart: unless-stopped

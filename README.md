@@ -27,9 +27,14 @@ Nothing else is needed on the host: OCaml, Eliom and Js_of_ocaml are installed i
 
 | Component | Version |
 |-----------|---------|
-| OCaml | TODO (>= 4.14) |
-| Eliom | TODO (>= 10.0) |
-| Js_of_ocaml | TODO (>= 5.0) |
+| OCaml | 5.5.2 |
+| Eliom | 13.0.0 |
+| Js_of_ocaml | 6.5.0 |
+| Ocsigen Server | 8.0.0 |
+| Lwt | 6.1.2 |
+| TyXML | 5.0.0 |
+
+The image is built from `ocaml/opam:debian-13-ocaml-5.5`, which exists for both amd64 and arm64.
 
 ## Installation
 
@@ -41,15 +46,17 @@ cd h42n42
 ## Running the application
 
 ```sh
-docker-compose up --build
+docker compose up --build
 ```
 
-The first build compiles the whole OCaml toolchain and can take several minutes.
+The first build installs Eliom and its dependencies and can take several minutes. Later builds reuse that layer and only recompile the project.
+
+If your machine only has the older standalone Compose, use `docker-compose up --build`. Both read the same `docker-compose.yml`.
 
 To stop the application:
 
 ```sh
-docker-compose down
+docker compose down
 ```
 
 ### Makefile shortcuts
@@ -58,9 +65,9 @@ The Makefile wraps the Docker commands so they do not have to be typed in full:
 
 | Command | Equivalent |
 |---------|------------|
-| `make up` | `docker-compose up --build` |
-| `make down` | `docker-compose down` |
-| `make logs` | `docker-compose logs -f` |
+| `make up` | `docker compose up --build` |
+| `make down` | `docker compose down` |
+| `make logs` | `docker compose logs -f` |
 
 ## Accessing the application
 
@@ -68,16 +75,17 @@ Open <http://localhost:8080> in a web browser.
 
 ## Building without Docker
 
-The compilation rules are the ones the Dockerfile uses inside the container. They can also be run on the host with a local opam switch containing Eliom:
+The compilation rules are the ones the Dockerfile uses inside the container. They can also be run on the host with a local opam switch containing `eliom` and `ocsipersist-sqlite-config`:
 
 | Command | Effect |
 |---------|--------|
-| `make` / `make all` | Build the application |
+| `make` / `make all` | Build the application into `local/` |
+| `make run` | Build, then start the server on <http://localhost:8080> |
 | `make clean` | Remove intermediate build files |
 | `make fclean` | Remove everything that was generated |
 | `make re` | `fclean` then `all` |
 
-TODO: command to start the local test server.
+The settings (project name, port, source list, directories) are the variables at the top of the `Makefile`. `h42n42.conf.in` is the Ocsigen Server configuration template the Makefile fills in.
 
 ## Game rules
 
@@ -125,10 +133,22 @@ The game ends when no healthy Creet remains. A "GAME OVER" message is displayed.
 
 ```
 .
-docker-compose.yml
-README.md
-src/               # .eliom source files
-Eliom, Js_of_ocaml, Lwt, TyXML documentation
+├── Dockerfile           # image: OCaml + Eliom, builds the project, starts the server
+├── docker-compose.yml   # one service, port 8080
+├── Makefile             # settings, build rules (all, clean, fclean, re, run), Docker shortcuts
+├── h42n42.conf.in       # Ocsigen Server configuration template
+├── src/                 # .eliom source files
+│   └── h42n42.eliom
+├── static/              # files served as-is (CSS, images)
+│   └── css/h42n42.css
+└── README.md
+```
+
+Build output goes to `obj/` (intermediate files, removed by `make clean`) and `local/` (compiled application, generated configuration, server runtime files, removed by `make fclean`). None of it is committed.
+
+## Resources
+
+- [Ocsigen](https://ocsigen.org): Eliom, Js_of_ocaml, Lwt, TyXML documentation
 - [Writing a client/server Eliom application](https://ocsigen.org/tuto/latest/application.html)
 - [OCaml documentation](https://ocaml.org/docs)
 

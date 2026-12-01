@@ -1,0 +1,12 @@
+# Only the build files, src/ and static/ are needed in the image
+.git
+.gitignore
+.dockerignore
+Dockerfile
+docker-compose.yml
+DOCS
+README.md
+
+# Build output (rebuilt inside the image)
+obj
+local
