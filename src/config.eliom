@@ -20,4 +20,11 @@
   let creet_speed = 3.       (* pixels per step *)
   let turn_chance = 0.004    (* per step *)
 
+  let sick_speed_factor = 0.85
+  let mean_size_factor = 0.85
+  let infection_chance = 0.02  (* per step, while touching *)
+  let roll_interval = 10.      (* seconds between two berserk/mean draws *)
+  let berserk_chance = 0.1
+  let mean_chance = 0.1
+
 ]

@@ -84,8 +84,21 @@ h1 {
     border-radius: 50%;
     box-sizing: border-box;
     border: 2px solid rgba(0, 0, 0, 0.35);
+    transition: background-color 0.3s;
 }
 
 .creet.healthy {
-    background: #3cb043;
+    background-color: #3cb043;
+}
+
+.creet.sick {
+    background-color: #f1c40f;
+}
+
+.creet.berserk {
+    background-color: #8e44ad;
+}
+
+.creet.mean {
+    background-color: #d63031;
 }

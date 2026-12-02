@@ -4,15 +4,23 @@ open Js_of_ocaml
 open Eliom.Content
 open Lwt.Syntax
 
+type state = Healthy | Sick | Berserk | Mean
+
 type t = {
   elt : Html_types.div Html.elt;
+  mutable state : state;
   mutable x : float;
   mutable y : float;
   mutable dx : float;
   mutable dy : float;
   mutable speed : float;
   mutable diameter : float;
+  mutable last_roll : float;
 }
+
+let creets : t list ref = ref []
+
+let now () = Js.to_float (new%js Js.date_now)##getTime /. 1000.
 
 let px v = Js.string (Printf.sprintf "%.2fpx" v)
 
@@ -24,6 +32,27 @@ let render c =
   style##.width := px c.diameter;
   style##.height := px c.diameter
 
+let class_of_state = function
+  | Healthy -> "healthy"
+  | Sick -> "sick"
+  | Berserk -> "berserk"
+  | Mean -> "mean"
+
+let set_state c state =
+  c.state <- state;
+  (Html.To_dom.of_div c.elt)##.className :=
+    Js.string ("creet " ^ class_of_state state);
+  (match state with
+   | Healthy -> c.speed <- Config.creet_speed
+   | Sick | Berserk | Mean ->
+     c.speed <- Config.creet_speed *. Config.sick_speed_factor);
+  (match state with
+   | Healthy | Sick -> c.diameter <- Config.creet_diameter
+   | Mean -> c.diameter <- Config.creet_diameter *. Config.mean_size_factor
+   | Berserk -> ());
+  if state = Sick then c.last_roll <- now ();
+  render c
+
 let random_direction () =
   let angle = Random.float (2. *. Float.pi) in
   (cos angle, sin angle)
@@ -31,8 +60,8 @@ let random_direction () =
 let create x y =
   let elt = Html.D.div ~a:[Html.D.a_class ["creet"; "healthy"]] [] in
   let (dx, dy) = random_direction () in
-  let c = { elt; x; y; dx; dy; speed = Config.creet_speed;
-            diameter = Config.creet_diameter } in
+  let c = { elt; state = Healthy; x; y; dx; dy; speed = Config.creet_speed;
+            diameter = Config.creet_diameter; last_roll = 0. } in
   render c;
   c
 
@@ -49,6 +78,7 @@ let spawn board =
   let (x, y) = random_position () in
   let c = create x y in
   Html.Manip.appendChild board c.elt;
+  creets := c :: !creets;
   c
 
 let bounce c =
@@ -71,8 +101,39 @@ let move c =
   c.y <- c.y +. c.dy *. c.speed;
   bounce c
 
+let touches a b =
+  let dx = a.x -. b.x in
+  let dy = a.y -. b.y in
+  sqrt (dx *. dx +. dy *. dy) <= (a.diameter +. b.diameter) /. 2.
+
+let in_river c =
+  c.y -. c.diameter /. 2. <= float_of_int Config.board.river_height
+
+let infect_others c =
+  List.iter
+    (fun other ->
+       if other != c && other.state = Healthy && touches c other
+          && Random.float 1. < Config.infection_chance
+       then set_state other Sick)
+    !creets
+
+let roll_special c =
+  if now () -. c.last_roll >= Config.roll_interval then begin
+    c.last_roll <- now ();
+    let r = Random.float 1. in
+    if r < Config.berserk_chance then set_state c Berserk
+    else if r < Config.berserk_chance +. Config.mean_chance then set_state c Mean
+  end
+
+let update_state c =
+  match c.state with
+  | Healthy -> if in_river c then set_state c Sick
+  | Sick -> infect_others c; roll_special c
+  | Berserk | Mean -> infect_others c
+
 let rec live c =
   move c;
+  update_state c;
   render c;
   let* () = Js_of_ocaml_lwt.Lwt_js.sleep Config.tick in
   live c

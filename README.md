@@ -103,7 +103,7 @@ The settings (project name, port, source list, directories) are the variables at
 
 - A Creet that touches the river becomes **sick**: it changes colour and moves 15 % slower.
 - A sick Creet touching a healthy one has a 2 % chance per iteration to infect it.
-- A newly sick Creet may turn into a special type, permanently:
+- Every 10 seconds, a sick Creet may turn into a special type, permanently (one draw: 10 % berserk, 10 % mean, 80 % stays sick):
 
 | Type | Chance | Behaviour | Death |
 |------|--------|-----------|-------|
@@ -120,10 +120,10 @@ The settings (project name, port, source list, directories) are the variables at
 
 | State | Colour |
 |-------|--------|
-| Healthy | TODO |
-| Sick | TODO |
-| Berserk | TODO |
-| Mean | TODO |
+| Healthy | Green |
+| Sick | Yellow |
+| Berserk | Purple |
+| Mean | Red |
 
 ### Game over
 
