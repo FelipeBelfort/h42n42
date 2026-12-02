@@ -2,6 +2,7 @@
 
 open Js_of_ocaml
 open Eliom.Content
+open Js_of_ocaml_lwt
 open Lwt.Syntax
 
 type state = Healthy | Sick | Berserk | Mean
@@ -16,6 +17,8 @@ type t = {
   mutable speed : float;
   mutable diameter : float;
   mutable last_roll : float;
+  mutable dragged : bool;
+  mutable returning : bool;
 }
 
 let creets : t list ref = ref []
@@ -38,10 +41,14 @@ let class_of_state = function
   | Berserk -> "berserk"
   | Mean -> "mean"
 
+let update_class c =
+  let dragged = if c.dragged then " dragged" else "" in
+  (Html.To_dom.of_div c.elt)##.className :=
+    Js.string ("creet " ^ class_of_state c.state ^ dragged)
+
 let set_state c state =
   c.state <- state;
-  (Html.To_dom.of_div c.elt)##.className :=
-    Js.string ("creet " ^ class_of_state state);
+  update_class c;
   (match state with
    | Healthy -> c.speed <- Config.creet_speed
    | Sick | Berserk | Mean ->
@@ -61,7 +68,8 @@ let create x y =
   let elt = Html.D.div ~a:[Html.D.a_class ["creet"; "healthy"]] [] in
   let (dx, dy) = random_direction () in
   let c = { elt; state = Healthy; x; y; dx; dy; speed = Config.creet_speed;
-            diameter = Config.creet_diameter; last_roll = 0. } in
+            diameter = Config.creet_diameter; last_roll = 0.;
+            dragged = false; returning = false } in
   render c;
   c
 
@@ -86,13 +94,34 @@ let bounce c =
   let r = c.diameter /. 2. in
   let max_x = float_of_int b.width -. r in
   let max_y = float_of_int b.height -. r in
-  if c.x < r then begin c.x <- r; c.dx <- Float.abs c.dx end;
-  if c.x > max_x then begin c.x <- max_x; c.dx <- -. Float.abs c.dx end;
-  if c.y < r then begin c.y <- r; c.dy <- Float.abs c.dy end;
-  if c.y > max_y then begin c.y <- max_y; c.dy <- -. Float.abs c.dy end
+  if c.x < r then c.dx <- Float.abs c.dx;
+  if c.x > max_x then c.dx <- -. Float.abs c.dx;
+  if c.y < r then c.dy <- Float.abs c.dy;
+  if c.y > max_y then c.dy <- -. Float.abs c.dy
+
+let is_inside c =
+  let b = Config.board in
+  let r = c.diameter /. 2. in
+  c.x >= r && c.x <= float_of_int b.width -. r
+  && c.y >= r && c.y <= float_of_int b.height -. r
+
+let head_back c =
+  let b = Config.board in
+  let r = c.diameter /. 2. in
+  let target_x = Float.min (Float.max c.x r) (float_of_int b.width -. r) in
+  let target_y = Float.min (Float.max c.y r) (float_of_int b.height -. r) in
+  let dx = target_x -. c.x in
+  let dy = target_y -. c.y in
+  let distance = sqrt (dx *. dx +. dy *. dy) in
+  c.dx <- dx /. distance;
+  c.dy <- dy /. distance;
+  c.returning <- true
 
 let move c =
-  if Random.float 1. < Config.turn_chance then begin
+  if c.returning then begin
+    if is_inside c then c.returning <- false
+  end
+  else if Random.float 1. < Config.turn_chance then begin
     let (dx, dy) = random_direction () in
     c.dx <- dx;
     c.dy <- dy
@@ -112,7 +141,8 @@ let in_river c =
 let infect_others c =
   List.iter
     (fun other ->
-       if other != c && other.state = Healthy && touches c other
+       if other != c && other.state = Healthy && not other.dragged
+          && touches c other
           && Random.float 1. < Config.infection_chance
        then set_state other Sick)
     !creets
@@ -132,10 +162,61 @@ let update_state c =
   | Berserk | Mean -> infect_others c
 
 let rec live c =
-  move c;
-  update_state c;
-  render c;
-  let* () = Js_of_ocaml_lwt.Lwt_js.sleep Config.tick in
+  if not c.dragged then begin
+    move c;
+    update_state c;
+    render c
+  end;
+  let* () = Lwt_js.sleep Config.tick in
   live c
+
+let can_be_grabbed c =
+  match c.state with
+  | Healthy | Sick -> true
+  | Berserk | Mean -> false
+
+let board_coords board ev =
+  let b = Html.To_dom.of_div board in
+  let rect = b##getBoundingClientRect in
+  let x = Js.to_float ev##.clientX -. Js.to_float rect##.left
+          -. float_of_int b##.clientLeft in
+  let y = Js.to_float ev##.clientY -. Js.to_float rect##.top
+          -. float_of_int b##.clientTop in
+  (x, y)
+
+let drag board c ev =
+  let (mx, my) = board_coords board ev in
+  let offset_x = c.x -. mx in
+  let offset_y = c.y -. my in
+  let follow ev =
+    let (mx, my) = board_coords board ev in
+    c.x <- mx +. offset_x;
+    c.y <- my +. offset_y;
+    render c
+  in
+  c.dragged <- true;
+  update_class c;
+  let* () =
+    Lwt.pick [
+      Lwt_js_events.mousemoves Dom_html.document (fun ev _ ->
+        follow ev;
+        Lwt.return ());
+      (let* ev = Lwt_js_events.mouseup Dom_html.document in
+       follow ev;
+       Lwt.return ());
+    ]
+  in
+  c.dragged <- false;
+  update_class c;
+  if not (is_inside c) then head_back c;
+  Lwt.return ()
+
+let handle_mouse board c =
+  Lwt_js_events.mousedowns (Html.To_dom.of_div c.elt) (fun ev _ ->
+    if can_be_grabbed c then begin
+      Dom.preventDefault ev;
+      drag board c ev
+    end
+    else Lwt.return ())
 
 ]

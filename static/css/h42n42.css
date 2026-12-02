@@ -84,7 +84,19 @@ h1 {
     border-radius: 50%;
     box-sizing: border-box;
     border: 2px solid rgba(0, 0, 0, 0.35);
-    transition: background-color 0.3s;
+    transition: background-color 0.3s, transform 0.1s;
+}
+
+.creet.healthy,
+.creet.sick {
+    cursor: grab;
+}
+
+.creet.dragged {
+    cursor: grabbing;
+    transform: scale(1.2);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+    z-index: 10;
 }
 
 .creet.healthy {

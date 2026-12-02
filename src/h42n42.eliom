@@ -32,7 +32,8 @@ let board () =
 let%client start board =
   Random.self_init ();
   let c = Creet.spawn board in
-  Lwt.async (fun () -> Creet.live c)
+  Lwt.async (fun () -> Creet.live c);
+  Lwt.async (fun () -> Creet.handle_mouse board c)
 
 let () =
   H42n42_app.register
