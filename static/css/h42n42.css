@@ -1,3 +1,91 @@
-* {
+/* ------------------------------------------------------------------------ */
+/*  Page                                                                     */
+/* ------------------------------------------------------------------------ */
+
+body {
+    margin: 0;
+    padding: 16px;
     font-family: sans-serif;
+    background: #20242b;
+    color: #e8e8e8;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+h1 {
+    margin: 0 0 16px;
+    letter-spacing: 0.1em;
+}
+
+/* ------------------------------------------------------------------------ */
+/*  Game area                                                                */
+/* ------------------------------------------------------------------------ */
+
+.board {
+    position: relative;
+    background: #f4f1e8;
+    border: 2px solid #111;
+    box-sizing: content-box;
+    user-select: none;
+}
+
+.river,
+.hospital {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    pointer-events: none;
+}
+
+.river {
+    top: 0;
+    color: #d8ffd0;
+    background:
+        repeating-linear-gradient(
+            -45deg,
+            rgba(255, 255, 255, 0.08) 0 12px,
+            transparent 12px 24px),
+        linear-gradient(#2f6b3a, #4f8f2f);
+}
+
+.hospital {
+    bottom: 0;
+    color: #b3261e;
+    background: #c9f2c0;
+    border-top: 3px dashed #6aa85f;
+    box-sizing: border-box;
+}
+
+.hospital span::before {
+    content: "+";
+    display: inline-block;
+    margin-right: 0.5em;
+    width: 1.4em;
+    line-height: 1.4em;
+    border-radius: 4px;
+    background: #b3261e;
+    color: #fff;
+    text-align: center;
+}
+
+/* ------------------------------------------------------------------------ */
+/*  Creets                                                                   */
+/* ------------------------------------------------------------------------ */
+
+.creet {
+    position: absolute;
+    border-radius: 50%;
+    box-sizing: border-box;
+    border: 2px solid rgba(0, 0, 0, 0.35);
+}
+
+.creet.healthy {
+    background: #3cb043;
 }

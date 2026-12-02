@@ -10,7 +10,9 @@ BUILD_DIR = local
 # ---------------------------------------------------------------------------- #
 
 # In dependency order: a file can only use the modules listed before it.
-SRCS = $(SRC_DIR)/h42n42.eliom
+SRCS = $(SRC_DIR)/config.eliom \
+       $(SRC_DIR)/creet.eliom \
+       $(SRC_DIR)/h42n42.eliom
 
 # ocamlfind packages (js_of_ocaml-ppx provides the obj##method syntax)
 PKGS = -package js_of_ocaml-ppx
@@ -67,8 +69,12 @@ $(ELIOM_SERVER_DIR)/%.cmo: %.eliom
 	@eliomdep -client -ppx $(PKGS) -I $(SRC_DIR) $< | grep -v type_mli | grep '\.cmo' \
 	  | sed 's|$(SRC_DIR)/|$(ELIOM_CLIENT_DIR)/$(SRC_DIR)/|g' >> $(OBJ_DIR)/deps/$*.d
 
-# The client compilation needs the types inferred by the server compilation.
-$(ELIOM_CLIENT_DIR)/%.cmo: %.eliom $(ELIOM_SERVER_DIR)/%.cmo
+# Types of the values the server sends to the client (written ~%x in the
+# code). The client compilation needs them; eliomc -infer writes them.
+$(ELIOM_TYPE_DIR)/%.type_mli: %.eliom $(ELIOM_SERVER_DIR)/%.cmo
+	eliomc -ppx $(PKGS) -I $(dir $@) -infer $<
+
+$(ELIOM_CLIENT_DIR)/%.cmo: %.eliom $(ELIOM_TYPE_DIR)/%.type_mli
 	js_of_eliom -ppx $(PKGS) -I $(dir $@) -c $<
 
 run: all

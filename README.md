@@ -138,7 +138,9 @@ The game ends when no healthy Creet remains. A "GAME OVER" message is displayed.
 ├── Makefile             # settings, build rules (all, clean, fclean, re, run), Docker shortcuts
 ├── h42n42.conf.in       # Ocsigen Server configuration template
 ├── src/                 # .eliom source files
-│   └── h42n42.eliom
+│   ├── config.eliom     # game settings (sizes, ...), shared by server and client
+│   ├── creet.eliom      # a Creet: creation, drawing, movement thread (client)
+│   └── h42n42.eliom     # the page and the client entry point
 ├── static/              # files served as-is (CSS, images)
 │   └── css/h42n42.css
 └── README.md

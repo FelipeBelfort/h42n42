@@ -18,8 +18,10 @@
     <extension findlib-package="eliom.server"/>
 
     <host hostfilter="*" defaulthostname="localhost">
-      <static dir="static"/>                     <!-- CSS, images -->
-      <static dir="%%BUILD%%/www"/>              <!-- %%NAME%%.js -->
+      <!-- cache="0": the browser must ask the server again each time, so a
+           rebuilt CSS or JS is never replaced by an old cached copy -->
+      <static dir="static" cache="0"/>           <!-- CSS, images -->
+      <static dir="%%BUILD%%/www" cache="0"/>    <!-- %%NAME%%.js -->
       <eliommodule module="%%BUILD%%/%%NAME%%.cma"/>
       <eliom/>
     </host>
