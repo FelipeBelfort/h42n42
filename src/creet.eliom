@@ -82,13 +82,6 @@ let random_position () =
   let y = min_y +. Random.float (max_y -. min_y) in
   (x, y)
 
-let spawn board =
-  let (x, y) = random_position () in
-  let c = create x y in
-  Html.Manip.appendChild board c.elt;
-  creets := c :: !creets;
-  c
-
 let bounce c =
   let b = Config.board in
   let r = c.diameter /. 2. in
@@ -227,5 +220,13 @@ let handle_mouse board c =
       drag board c ev
     end
     else Lwt.return ())
+
+let spawn board =
+  let (x, y) = random_position () in
+  let c = create x y in
+  Html.Manip.appendChild board c.elt;
+  creets := c :: !creets;
+  Lwt.async (fun () -> live c);
+  Lwt.async (fun () -> handle_mouse board c)
 
 ]

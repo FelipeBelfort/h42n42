@@ -15,6 +15,7 @@
     hospital_height = 80;
   }
 
+  let initial_creets = 5
   let creet_diameter = 30.   (* pixels *)
   let tick = 0.02            (* seconds between two steps *)
   let creet_speed = 3.       (* pixels per step *)
