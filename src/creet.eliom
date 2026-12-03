@@ -138,6 +138,14 @@ let touches a b =
 let in_river c =
   c.y -. c.diameter /. 2. <= float_of_int Config.board.river_height
 
+let in_hospital c =
+  let b = Config.board in
+  c.y +. c.diameter /. 2. >= float_of_int (b.height - b.hospital_height)
+
+let heal c =
+  set_state c Healthy;
+  (Html.To_dom.of_div c.elt)##.classList##add (Js.string "healed")
+
 let infect_others c =
   List.iter
     (fun other ->
@@ -209,6 +217,7 @@ let drag board c ev =
   c.dragged <- false;
   update_class c;
   if not (is_inside c) then head_back c;
+  if c.state = Sick && in_hospital c then heal c;
   Lwt.return ()
 
 let handle_mouse board c =

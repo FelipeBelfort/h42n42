@@ -114,3 +114,12 @@ h1 {
 .creet.mean {
     background-color: #d63031;
 }
+
+.creet.healed {
+    animation: healed 0.6s ease-out;
+}
+
+@keyframes healed {
+    from { box-shadow: 0 0 0 0 rgba(60, 176, 67, 0.9); }
+    to   { box-shadow: 0 0 0 20px rgba(60, 176, 67, 0); }
+}

@@ -113,7 +113,7 @@ The settings (project name, port, source list, directories) are the variables at
 ### What the player can do
 
 - **Drag and drop** a Creet anywhere with the mouse, even outside the play area: it walks back in from where it is dropped. A Creet being dragged cannot be infected; dropped in the river, it gets sick.
-- **Heal** a sick Creet by dropping it on the hospital. A sick Creet that wanders into the hospital by itself is not healed.
+- **Heal** a sick Creet by dropping it on the hospital (or below it, outside the play area). A sick Creet that wanders into the hospital by itself is not healed.
 - Berserk and mean Creets cannot be grabbed or healed.
 
 ### Colours
