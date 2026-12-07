@@ -12,6 +12,7 @@ BUILD_DIR = local
 # In dependency order: a file can only use the modules listed before it.
 SRCS = $(SRC_DIR)/config.eliom \
        $(SRC_DIR)/creet.eliom \
+       $(SRC_DIR)/game.eliom \
        $(SRC_DIR)/h42n42.eliom
 
 # ocamlfind packages (js_of_ocaml-ppx provides the obj##method syntax)

@@ -31,9 +31,7 @@ let board () =
 
 let%client start board =
   Random.self_init ();
-  for _i = 1 to Config.initial_creets do
-    Creet.spawn board
-  done
+  Lwt.async (fun () -> Game.run board)
 
 let () =
   H42n42_app.register

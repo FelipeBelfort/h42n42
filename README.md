@@ -96,7 +96,7 @@ The settings (project name, port, source list, directories) are the variables at
 - The **toxic river** runs along the top of the play area.
 - The **hospital** sits at the bottom.
 - Creets move in straight lines, sometimes change direction, and bounce off the edges.
-- As long as one healthy Creet exists, new Creets are born regularly.
+- The game starts with 5 Creets. As long as one healthy Creet exists, a new one is born every 3 seconds.
 - All Creets speed up over time.
 
 ### Contamination
@@ -127,7 +127,7 @@ The settings (project name, port, source list, directories) are the variables at
 
 ### Game over
 
-The game ends when no healthy Creet remains. A "GAME OVER" message is displayed.
+The game ends when no healthy Creet remains: everything freezes and a "GAME OVER" message shows how long the Creets survived. A healthy Creet held by the player still counts. "Play again" starts a new game.
 
 ## Project structure
 
@@ -139,7 +139,8 @@ The game ends when no healthy Creet remains. A "GAME OVER" message is displayed.
 ├── h42n42.conf.in       # Ocsigen Server configuration template
 ├── src/                 # .eliom source files
 │   ├── config.eliom     # game settings (sizes, ...), shared by server and client
-│   ├── creet.eliom      # a Creet: creation, drawing, movement thread (client)
+│   ├── creet.eliom      # a Creet: states, movement, drag and drop, death (client)
+│   ├── game.eliom       # births, speed-up, game over (client)
 │   └── h42n42.eliom     # the page and the client entry point
 ├── static/              # files served as-is (CSS, images)
 │   └── css/h42n42.css

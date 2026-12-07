@@ -33,4 +33,7 @@
   let berserk_max_factor = 4.          (* dies at this size *)
   let mean_lifetime = 60.              (* seconds *)
 
+  let spawn_interval = 3.      (* seconds between two births *)
+  let acceleration = 0.005     (* speed factor gained per second *)
+
 ]

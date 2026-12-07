@@ -26,6 +26,8 @@ type t = {
 
 let creets : t list ref = ref []
 
+let speed_factor = ref 1.
+
 let now () = Js.to_float (new%js Js.date_now)##getTime /. 1000.
 
 let px v = Js.string (Printf.sprintf "%.2fpx" v)
@@ -159,8 +161,8 @@ let move c =
   end
   else if c.state = Mean then chase c
   else turn_randomly c;
-  c.x <- c.x +. c.dx *. c.speed;
-  c.y <- c.y +. c.dy *. c.speed;
+  c.x <- c.x +. c.dx *. c.speed *. !speed_factor;
+  c.y <- c.y +. c.dy *. c.speed *. !speed_factor;
   bounce c
 
 let in_river c =
@@ -285,5 +287,16 @@ let spawn board =
   creets := c :: !creets;
   Lwt.async (fun () -> live c);
   Lwt.async (fun () -> Lwt.pick [handle_mouse board c; c.dead])
+
+let healthy_left () =
+  List.exists (fun c -> c.state = Healthy) !creets
+
+let stop_all () =
+  List.iter
+    (fun c ->
+       Lwt.wakeup c.kill ();
+       c.dragged <- false;
+       update_class c)
+    !creets
 
 ]
