@@ -115,6 +115,12 @@ h1 {
     background-color: #d63031;
 }
 
+.creet.dead {
+    opacity: 0;
+    transition: opacity 3s;
+    pointer-events: none;
+}
+
 .creet.healed {
     animation: healed 0.6s ease-out;
 }

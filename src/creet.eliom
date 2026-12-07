@@ -17,8 +17,11 @@ type t = {
   mutable speed : float;
   mutable diameter : float;
   mutable last_roll : float;
+  mutable special_since : float;
   mutable dragged : bool;
   mutable returning : bool;
+  dead : unit Lwt.t;
+  kill : unit Lwt.u;
 }
 
 let creets : t list ref = ref []
@@ -57,7 +60,10 @@ let set_state c state =
    | Healthy | Sick -> c.diameter <- Config.creet_diameter
    | Mean -> c.diameter <- Config.creet_diameter *. Config.mean_size_factor
    | Berserk -> ());
-  if state = Sick then c.last_roll <- now ();
+  (match state with
+   | Sick -> c.last_roll <- now ()
+   | Berserk | Mean -> c.special_since <- now ()
+   | Healthy -> ());
   render c
 
 let random_direction () =
@@ -67,9 +73,11 @@ let random_direction () =
 let create x y =
   let elt = Html.D.div ~a:[Html.D.a_class ["creet"; "healthy"]] [] in
   let (dx, dy) = random_direction () in
+  let (dead, kill) = Lwt.wait () in
   let c = { elt; state = Healthy; x; y; dx; dy; speed = Config.creet_speed;
             diameter = Config.creet_diameter; last_roll = 0.;
-            dragged = false; returning = false } in
+            special_since = 0.; dragged = false; returning = false;
+            dead; kill } in
   render c;
   c
 
@@ -98,35 +106,62 @@ let is_inside c =
   c.x >= r && c.x <= float_of_int b.width -. r
   && c.y >= r && c.y <= float_of_int b.height -. r
 
+let aim c x y =
+  let dx = x -. c.x in
+  let dy = y -. c.y in
+  let length = sqrt (dx *. dx +. dy *. dy) in
+  if length > 0. then begin
+    c.dx <- dx /. length;
+    c.dy <- dy /. length
+  end
+
 let head_back c =
   let b = Config.board in
   let r = c.diameter /. 2. in
   let target_x = Float.min (Float.max c.x r) (float_of_int b.width -. r) in
   let target_y = Float.min (Float.max c.y r) (float_of_int b.height -. r) in
-  let dx = target_x -. c.x in
-  let dy = target_y -. c.y in
-  let distance = sqrt (dx *. dx +. dy *. dy) in
-  c.dx <- dx /. distance;
-  c.dy <- dy /. distance;
+  aim c target_x target_y;
   c.returning <- true
+
+let distance a b =
+  let dx = a.x -. b.x in
+  let dy = a.y -. b.y in
+  sqrt (dx *. dx +. dy *. dy)
+
+let touches a b =
+  distance a b <= (a.diameter +. b.diameter) /. 2.
+
+let nearest_healthy c =
+  List.fold_left
+    (fun best other ->
+       if other.state <> Healthy || other.dragged then best
+       else
+         match best with
+         | Some b when distance c b <= distance c other -> best
+         | _ -> Some other)
+    None !creets
+
+let turn_randomly c =
+  if Random.float 1. < Config.turn_chance then begin
+    let (dx, dy) = random_direction () in
+    c.dx <- dx;
+    c.dy <- dy
+  end
+
+let chase c =
+  match nearest_healthy c with
+  | Some target -> aim c target.x target.y
+  | None -> turn_randomly c
 
 let move c =
   if c.returning then begin
     if is_inside c then c.returning <- false
   end
-  else if Random.float 1. < Config.turn_chance then begin
-    let (dx, dy) = random_direction () in
-    c.dx <- dx;
-    c.dy <- dy
-  end;
+  else if c.state = Mean then chase c
+  else turn_randomly c;
   c.x <- c.x +. c.dx *. c.speed;
   c.y <- c.y +. c.dy *. c.speed;
   bounce c
-
-let touches a b =
-  let dx = a.x -. b.x in
-  let dy = a.y -. b.y in
-  sqrt (dx *. dx +. dy *. dy) <= (a.diameter +. b.diameter) /. 2.
 
 let in_river c =
   c.y -. c.diameter /. 2. <= float_of_int Config.board.river_height
@@ -156,11 +191,30 @@ let roll_special c =
     else if r < Config.berserk_chance +. Config.mean_chance then set_state c Mean
   end
 
+let die c =
+  Lwt.wakeup c.kill ();
+  creets := List.filter (fun other -> other != c) !creets;
+  let elt = Html.To_dom.of_div c.elt in
+  elt##.classList##add (Js.string "dead");
+  Lwt.async (fun () ->
+    let* _ = Lwt_js_events.transitionend elt in
+    Html.Manip.removeSelf c.elt;
+    Lwt.return ())
+
+let grow c =
+  let elapsed = now () -. c.special_since in
+  let growths = Float.floor (elapsed /. Config.berserk_growth_interval) in
+  c.diameter <- Config.creet_diameter *. (Config.berserk_growth ** growths);
+  if c.diameter >= Config.creet_diameter *. Config.berserk_max_factor then die c
+
 let update_state c =
   match c.state with
   | Healthy -> if in_river c then set_state c Sick
   | Sick -> infect_others c; roll_special c
-  | Berserk | Mean -> infect_others c
+  | Berserk -> infect_others c; grow c
+  | Mean ->
+    infect_others c;
+    if now () -. c.special_since >= Config.mean_lifetime then die c
 
 let rec live c =
   if not c.dragged then begin
@@ -168,8 +222,11 @@ let rec live c =
     update_state c;
     render c
   end;
-  let* () = Lwt_js.sleep Config.tick in
-  live c
+  if Lwt.is_sleeping c.dead then begin
+    let* () = Lwt_js.sleep Config.tick in
+    live c
+  end
+  else Lwt.return ()
 
 let can_be_grabbed c =
   match c.state with
@@ -227,6 +284,6 @@ let spawn board =
   Html.Manip.appendChild board c.elt;
   creets := c :: !creets;
   Lwt.async (fun () -> live c);
-  Lwt.async (fun () -> handle_mouse board c)
+  Lwt.async (fun () -> Lwt.pick [handle_mouse board c; c.dead])
 
 ]

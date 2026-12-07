@@ -28,4 +28,9 @@
   let berserk_chance = 0.1
   let mean_chance = 0.1
 
+  let berserk_growth = 1.1             (* diameter factor per growth *)
+  let berserk_growth_interval = 10.    (* seconds *)
+  let berserk_max_factor = 4.          (* dies at this size *)
+  let mean_lifetime = 60.              (* seconds *)
+
 ]
