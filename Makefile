@@ -11,7 +11,9 @@ BUILD_DIR = local
 
 # In dependency order: a file can only use the modules listed before it.
 SRCS = $(SRC_DIR)/config.eliom \
+       $(SRC_DIR)/stats.eliom \
        $(SRC_DIR)/creet.eliom \
+       $(SRC_DIR)/dashboard.eliom \
        $(SRC_DIR)/game.eliom \
        $(SRC_DIR)/h42n42.eliom
 

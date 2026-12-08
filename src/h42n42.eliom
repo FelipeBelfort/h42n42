@@ -29,21 +29,22 @@ let board () =
       [span [txt "Hospital"]];
   ]
 
-let%client start board =
+let%client start board layout =
   Random.self_init ();
-  Lwt.async (fun () -> Game.run board)
+  Lwt.async (fun () -> Game.run board layout)
 
 let () =
   H42n42_app.register
     ~service:main_service
     (fun () () ->
        let b = board () in
-       let _ = [%client (start ~%b : unit)] in
+       let layout = div ~a:[a_class ["game"]] [b] in
+       let _ = [%client (start ~%b ~%layout : unit)] in
        Lwt.return
          (Eliom.Tools.F.html
             ~title:"H42N42"
             ~css:[["css";"h42n42.css"]]
             (body [
               h1 [txt "H42N42"];
-              b;
+              layout;
             ])))

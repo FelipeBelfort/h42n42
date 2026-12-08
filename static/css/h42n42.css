@@ -2,6 +2,13 @@
 /*  Page                                                                     */
 /* ------------------------------------------------------------------------ */
 
+:root {
+    --healthy: #3cb043;
+    --sick: #f1c40f;
+    --berserk: #8e44ad;
+    --mean: #d63031;
+}
+
 body {
     margin: 0;
     padding: 16px;
@@ -21,6 +28,14 @@ h1 {
 /* ------------------------------------------------------------------------ */
 /*  Game area                                                                */
 /* ------------------------------------------------------------------------ */
+
+.game {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 16px;
+}
 
 .board {
     position: relative;
@@ -100,19 +115,19 @@ h1 {
 }
 
 .creet.healthy {
-    background-color: #3cb043;
+    background-color: var(--healthy);
 }
 
 .creet.sick {
-    background-color: #f1c40f;
+    background-color: var(--sick);
 }
 
 .creet.berserk {
-    background-color: #8e44ad;
+    background-color: var(--berserk);
 }
 
 .creet.mean {
-    background-color: #d63031;
+    background-color: var(--mean);
 }
 
 .creet.dead {
@@ -149,14 +164,64 @@ h1 {
 
 .game-over h2 {
     margin: 0;
-    font-size: 64px;
+    font-size: 48px;
     letter-spacing: 6px;
     color: #ff5252;
 }
 
-.game-over p {
-    margin: 12px 0 24px;
+.game-over > p {
+    margin: 8px 0 16px;
     font-size: 18px;
+}
+
+.results {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.results .block {
+    padding: 10px 14px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.08);
+    font-size: 14px;
+}
+
+.results h3 {
+    margin: 0 0 8px;
+    font-size: 15px;
+    color: #ffd166;
+}
+
+.results th {
+    padding: 2px 12px 2px 0;
+    text-align: left;
+    font-weight: normal;
+    color: #b8c0cc;
+}
+
+.results td {
+    text-align: right;
+}
+
+.results .score tr:last-child th,
+.results .score tr:last-child td {
+    font-weight: bold;
+}
+
+.results ol {
+    margin: 0;
+    padding-left: 22px;
+}
+
+.results li.current {
+    color: #ffd166;
+    font-weight: bold;
+}
+
+.results .block p {
+    margin: 8px 0 0;
+    color: #b8c0cc;
 }
 
 .game-over button {
@@ -177,3 +242,108 @@ h1 {
     from { opacity: 0; }
     to   { opacity: 1; }
 }
+
+/* ------------------------------------------------------------------------ */
+/*  Statistics panel                                                         */
+/* ------------------------------------------------------------------------ */
+
+.stats {
+    width: 240px;
+    padding: 12px 16px;
+    border-radius: 8px;
+    background: #2c323c;
+    font-size: 14px;
+}
+
+.stats-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.stats h2 {
+    margin: 0;
+    font-size: 18px;
+}
+
+.stats button {
+    padding: 4px 10px;
+    border: none;
+    border-radius: 4px;
+    background: #48505c;
+    color: #e8e8e8;
+    cursor: pointer;
+}
+
+.stats button:hover {
+    background: #5a6370;
+}
+
+.stats.collapsed .stats-body {
+    display: none;
+}
+
+.stats table {
+    width: 100%;
+    margin-top: 12px;
+    border-collapse: collapse;
+}
+
+.stats th,
+.stats td {
+    padding: 4px 0;
+    border-bottom: 1px solid #3a414c;
+}
+
+.stats th {
+    text-align: left;
+    font-weight: normal;
+    color: #b8c0cc;
+}
+
+.stats td {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.stats h3 {
+    margin: 16px 0 8px;
+    font-size: 15px;
+}
+
+.bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+}
+
+.bar .label {
+    width: 60px;
+    color: #b8c0cc;
+}
+
+.bar .track {
+    flex: 1;
+    height: 12px;
+    border-radius: 6px;
+    background: #3a414c;
+    overflow: hidden;
+}
+
+.bar .fill {
+    height: 100%;
+    width: 0;
+    transition: width 0.25s;
+}
+
+.bar .number {
+    width: 24px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.fill.healthy { background: var(--healthy); }
+.fill.sick    { background: var(--sick); }
+.fill.berserk { background: var(--berserk); }
+.fill.mean    { background: var(--mean); }

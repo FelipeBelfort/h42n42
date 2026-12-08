@@ -51,7 +51,15 @@ let update_class c =
   (Html.To_dom.of_div c.elt)##.className :=
     Js.string ("creet " ^ class_of_state c.state ^ dragged)
 
+let count_change c state =
+  if c.state = Healthy && state <> Healthy then incr Stats.lost;
+  match state with
+  | Berserk -> incr Stats.berserk
+  | Mean -> incr Stats.mean
+  | Healthy | Sick -> ()
+
 let set_state c state =
+  count_change c state;
   c.state <- state;
   update_class c;
   (match state with
@@ -173,6 +181,7 @@ let in_hospital c =
   c.y +. c.diameter /. 2. >= float_of_int (b.height - b.hospital_height)
 
 let heal c =
+  incr Stats.saved;
   set_state c Healthy;
   (Html.To_dom.of_div c.elt)##.classList##add (Js.string "healed")
 
@@ -194,6 +203,7 @@ let roll_special c =
   end
 
 let die c =
+  incr Stats.died;
   Lwt.wakeup c.kill ();
   creets := List.filter (fun other -> other != c) !creets;
   let elt = Html.To_dom.of_div c.elt in
@@ -285,6 +295,7 @@ let spawn board =
   let c = create x y in
   Html.Manip.appendChild board c.elt;
   creets := c :: !creets;
+  Stats.max_alive := max !Stats.max_alive (List.length !creets);
   Lwt.async (fun () -> live c);
   Lwt.async (fun () -> Lwt.pick [handle_mouse board c; c.dead])
 

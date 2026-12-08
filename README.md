@@ -134,6 +134,23 @@ The settings (project name, port, source list, directories) are the variables at
 
 The game ends when no healthy Creet remains: everything freezes and a "GAME OVER" message shows how long the Creets survived. A healthy Creet held by the player still counts. "Play again" starts a new game.
 
+### Statistics and score (bonus)
+
+A panel next to the board shows the live statistics and a chart of the population by state. Hide or show it with its button or the **S** key.
+
+| Statistic | Meaning |
+|-----------|---------|
+| Saved | Sick Creets healed at the hospital |
+| Lost | Times a healthy Creet stopped being healthy (river or contact) |
+| Efficiency | Saved / (saved + lost) |
+| Max alive | Largest number of Creets alive at the same time |
+| Berserk seen / Mean seen | Creets that turned berserk / mean |
+| Died | Berserk and mean Creets that died |
+
+**Score** = seconds survived × 10 + saved × 50 + efficiency × 500.
+
+The game-over screen shows the final statistics, the details of the score, and the 5 best scores, kept in the browser (`localStorage`) between games.
+
 ## Project structure
 
 ```
@@ -144,7 +161,9 @@ The game ends when no healthy Creet remains: everything freezes and a "GAME OVER
 ├── h42n42.conf.in       # Ocsigen Server configuration template
 ├── src/                 # .eliom source files
 │   ├── config.eliom     # game settings (sizes, ...), shared by server and client
+│   ├── stats.eliom      # counters, score, leaderboard (client)
 │   ├── creet.eliom      # a Creet: states, movement, drag and drop, death (client)
+│   ├── dashboard.eliom  # statistics panel, game-over results (client)
 │   ├── game.eliom       # births, speed-up, game over (client)
 │   └── h42n42.eliom     # the page and the client entry point
 ├── static/              # files served as-is (CSS, images)

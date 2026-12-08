@@ -36,4 +36,10 @@
   let spawn_interval = 3.      (* seconds between two births *)
   let acceleration = 0.005     (* speed factor gained per second *)
 
+  let stats_refresh = 0.25     (* seconds between two dashboard updates *)
+  let points_per_second = 10
+  let points_per_save = 50
+  let efficiency_points = 500  (* for a perfect saved / (saved + lost) ratio *)
+  let leaderboard_size = 5
+
 ]
