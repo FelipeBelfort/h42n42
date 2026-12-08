@@ -102,6 +102,14 @@ down:
 logs:
 	docker compose logs -f
 
+dclean:
+	docker compose down --remove-orphans
+
+dfclean:
+	docker compose down --remove-orphans --rmi all
+
+dre: dfclean up
+
 -include $(DEPS)
 
-.PHONY: all run clean fclean re up down logs
+.PHONY: all run clean fclean re up down logs dclean dfclean dre

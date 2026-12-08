@@ -68,6 +68,11 @@ The Makefile wraps the Docker commands so they do not have to be typed in full:
 | `make up` | `docker compose up --build` |
 | `make down` | `docker compose down` |
 | `make logs` | `docker compose logs -f` |
+| `make dclean` | `docker compose down --remove-orphans` |
+| `make dfclean` | `docker compose down --remove-orphans --rmi all` (also deletes the `h42n42` image) |
+| `make dre` | `dfclean` then `up` |
+
+`clean`, `fclean` and `re` are the compilation rules (see below). Docker never needs them, since each image build starts from a clean copy of the sources.
 
 ## Accessing the application
 
