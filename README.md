@@ -140,7 +140,7 @@ Above the board, a control panel changes the game while it runs:
 
 - **Sliders:** Creet speed, contamination chance, time between births, berserk and mean chances take effect immediately. The number of initial Creets applies from the next game.
 - **Difficulty:** Easy, Normal and Hard set all the sliders at once.
-- **Pause / Resume** (key **P**): everything freezes, including the timers (sickness draws, berserk growth, mean lifetime, births, survival time). Creets cannot be grabbed while paused.
+- **Pause / Resume** (key **P**): everything freezes, including the timers (sickness draws, berserk growth, mean lifetime, births, survival time). Creets cannot be grabbed while paused. The game also pauses by itself when you switch to another tab or window.
 - **Reset** (key **R**): starts a new game with the current settings.
 
 ### Statistics and score (bonus)

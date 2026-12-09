@@ -130,6 +130,10 @@ let create board ~on_reset ~is_over =
         Lwt.return ()))
   in
   on_click pause_button toggle_pause;
+  Lwt.async (fun () ->
+    Lwt_js_events.blurs Dom_html.window (fun _ _ ->
+      if not !Clock.paused then toggle_pause ();
+      Lwt.return ()));
   on_click reset_button reset;
   List.iter
     (fun (button, preset) ->
