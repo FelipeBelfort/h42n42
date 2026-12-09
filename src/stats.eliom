@@ -10,6 +10,15 @@ let berserk = ref 0
 let mean = ref 0
 let max_alive = ref 0
 
+let reset () =
+  time := 0.;
+  saved := 0;
+  lost := 0;
+  died := 0;
+  berserk := 0;
+  mean := 0;
+  max_alive := 0
+
 let efficiency () =
   let total = !saved + !lost in
   if total = 0 then 0. else float_of_int !saved /. float_of_int total

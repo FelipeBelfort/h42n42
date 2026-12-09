@@ -3,6 +3,7 @@
 open Js_of_ocaml
 open Js_of_ocaml_lwt
 open Eliom.Content
+open Lwt.Syntax
 
 let int_of r () = string_of_int !r
 
@@ -143,7 +144,7 @@ let leaderboard (top, rank) =
   in
   Html.D.ol (List.mapi entry top) :: note
 
-let game_over_screen results =
+let game_over_screen results on_play_again =
   let button = Html.D.button [Html.D.txt "Play again"] in
   let message =
     Printf.sprintf "The Creets survived for %d seconds" (int_of_float !Stats.time)
@@ -162,9 +163,9 @@ let game_over_screen results =
     ]
   in
   Lwt.async (fun () ->
-    Lwt_js_events.clicks (Html.To_dom.of_button button) (fun _ _ ->
-      Dom_html.window##.location##reload;
-      Lwt.return ()));
+    let* _ = Lwt_js_events.click (Html.To_dom.of_button button) in
+    on_play_again ();
+    Lwt.return ());
   screen
 
 ]

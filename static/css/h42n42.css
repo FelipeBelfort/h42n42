@@ -37,6 +37,12 @@ h1 {
     gap: 16px;
 }
 
+.main {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
 .board {
     position: relative;
     background: #f4f1e8;
@@ -88,6 +94,21 @@ h1 {
     background: #b3261e;
     color: #fff;
     text-align: center;
+}
+
+.board.paused::after {
+    content: "PAUSED";
+    position: absolute;
+    inset: 0;
+    z-index: 15;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 48px;
+    font-weight: bold;
+    letter-spacing: 6px;
+    color: #fff;
+    background: rgba(20, 24, 30, 0.45);
 }
 
 /* ------------------------------------------------------------------------ */
@@ -347,3 +368,77 @@ h1 {
 .fill.sick    { background: var(--sick); }
 .fill.berserk { background: var(--berserk); }
 .fill.mean    { background: var(--mean); }
+
+/* ------------------------------------------------------------------------ */
+/*  Control panel                                                            */
+/* ------------------------------------------------------------------------ */
+
+.controls {
+    padding: 12px 16px;
+    border-radius: 8px;
+    background: #2c323c;
+    font-size: 14px;
+}
+
+.controls button {
+    padding: 6px 12px;
+    border: none;
+    border-radius: 4px;
+    background: #48505c;
+    color: #e8e8e8;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.controls button:hover {
+    background: #5a6370;
+}
+
+.controls button.active {
+    background: #3cb043;
+    color: #fff;
+}
+
+.buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+}
+
+.presets {
+    display: flex;
+    gap: 4px;
+    margin-left: auto;
+}
+
+.sliders {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px 20px;
+    margin-top: 14px;
+}
+
+.slider {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 2px;
+    color: #b8c0cc;
+}
+
+.slider .value {
+    color: #e8e8e8;
+    font-variant-numeric: tabular-nums;
+}
+
+.slider input {
+    grid-column: 1 / -1;
+    width: 100%;
+    accent-color: #3cb043;
+}
+
+@media (max-width: 860px) {
+    .sliders {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}

@@ -132,11 +132,20 @@ The settings (project name, port, source list, directories) are the variables at
 
 ### Game over
 
-The game ends when no healthy Creet remains: everything freezes and a "GAME OVER" message shows how long the Creets survived. A healthy Creet held by the player still counts. "Play again" starts a new game.
+The game ends when no healthy Creet remains: everything freezes and a "GAME OVER" message shows how long the Creets survived. A healthy Creet held by the player still counts. "Play again" starts a new game with the current settings.
+
+### Control panel (bonus)
+
+Above the board, a control panel changes the game while it runs:
+
+- **Sliders:** Creet speed, contamination chance, time between births, berserk and mean chances take effect immediately. The number of initial Creets applies from the next game.
+- **Difficulty:** Easy, Normal and Hard set all the sliders at once.
+- **Pause / Resume** (key **P**): everything freezes, including the timers (sickness draws, berserk growth, mean lifetime, births, survival time). Creets cannot be grabbed while paused.
+- **Reset** (key **R**): starts a new game with the current settings.
 
 ### Statistics and score (bonus)
 
-A panel next to the board shows the live statistics and a chart of the population by state. Hide or show it with its button or the **S** key.
+A panel on the right of the board shows the live statistics and a chart of the population by state. Hide or show it with its button or the **S** key.
 
 | Statistic | Meaning |
 |-----------|---------|
@@ -161,9 +170,12 @@ The game-over screen shows the final statistics, the details of the score, and t
 ├── h42n42.conf.in       # Ocsigen Server configuration template
 ├── src/                 # .eliom source files
 │   ├── config.eliom     # game settings (sizes, ...), shared by server and client
+│   ├── clock.eliom      # game time, stopped during a pause (client)
+│   ├── settings.eliom   # current settings and difficulty presets (client)
 │   ├── stats.eliom      # counters, score, leaderboard (client)
 │   ├── creet.eliom      # a Creet: states, movement, drag and drop, death (client)
 │   ├── dashboard.eliom  # statistics panel, game-over results (client)
+│   ├── controls.eliom   # control panel: sliders, presets, pause, reset (client)
 │   ├── game.eliom       # births, speed-up, game over (client)
 │   └── h42n42.eliom     # the page and the client entry point
 ├── static/              # files served as-is (CSS, images)

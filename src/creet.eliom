@@ -14,7 +14,6 @@ type t = {
   mutable y : float;
   mutable dx : float;
   mutable dy : float;
-  mutable speed : float;
   mutable diameter : float;
   mutable last_roll : float;
   mutable special_since : float;
@@ -27,8 +26,6 @@ type t = {
 let creets : t list ref = ref []
 
 let speed_factor = ref 1.
-
-let now () = Js.to_float (new%js Js.date_now)##getTime /. 1000.
 
 let px v = Js.string (Printf.sprintf "%.2fpx" v)
 
@@ -63,16 +60,12 @@ let set_state c state =
   c.state <- state;
   update_class c;
   (match state with
-   | Healthy -> c.speed <- Config.creet_speed
-   | Sick | Berserk | Mean ->
-     c.speed <- Config.creet_speed *. Config.sick_speed_factor);
-  (match state with
    | Healthy | Sick -> c.diameter <- Config.creet_diameter
    | Mean -> c.diameter <- Config.creet_diameter *. Config.mean_size_factor
    | Berserk -> ());
   (match state with
-   | Sick -> c.last_roll <- now ()
-   | Berserk | Mean -> c.special_since <- now ()
+   | Sick -> c.last_roll <- Clock.now ()
+   | Berserk | Mean -> c.special_since <- Clock.now ()
    | Healthy -> ());
   render c
 
@@ -84,7 +77,7 @@ let create x y =
   let elt = Html.D.div ~a:[Html.D.a_class ["creet"; "healthy"]] [] in
   let (dx, dy) = random_direction () in
   let (dead, kill) = Lwt.wait () in
-  let c = { elt; state = Healthy; x; y; dx; dy; speed = Config.creet_speed;
+  let c = { elt; state = Healthy; x; y; dx; dy;
             diameter = Config.creet_diameter; last_roll = 0.;
             special_since = 0.; dragged = false; returning = false;
             dead; kill } in
@@ -163,14 +156,20 @@ let chase c =
   | Some target -> aim c target.x target.y
   | None -> turn_randomly c
 
+let speed c =
+  let base = !Settings.current.speed in
+  match c.state with
+  | Healthy -> base
+  | Sick | Berserk | Mean -> base *. Config.sick_speed_factor
+
 let move c =
   if c.returning then begin
     if is_inside c then c.returning <- false
   end
   else if c.state = Mean then chase c
   else turn_randomly c;
-  c.x <- c.x +. c.dx *. c.speed *. !speed_factor;
-  c.y <- c.y +. c.dy *. c.speed *. !speed_factor;
+  c.x <- c.x +. c.dx *. speed c *. !speed_factor;
+  c.y <- c.y +. c.dy *. speed c *. !speed_factor;
   bounce c
 
 let in_river c =
@@ -190,21 +189,25 @@ let infect_others c =
     (fun other ->
        if other != c && other.state = Healthy && not other.dragged
           && touches c other
-          && Random.float 1. < Config.infection_chance
+          && Random.float 1. < !Settings.current.infection_chance
        then set_state other Sick)
     !creets
 
 let roll_special c =
-  if now () -. c.last_roll >= Config.roll_interval then begin
-    c.last_roll <- now ();
+  if Clock.now () -. c.last_roll >= Config.roll_interval then begin
+    c.last_roll <- Clock.now ();
+    let s = !Settings.current in
     let r = Random.float 1. in
-    if r < Config.berserk_chance then set_state c Berserk
-    else if r < Config.berserk_chance +. Config.mean_chance then set_state c Mean
+    if r < s.berserk_chance then set_state c Berserk
+    else if r < s.berserk_chance +. s.mean_chance then set_state c Mean
   end
+
+let stop c =
+  if Lwt.is_sleeping c.dead then Lwt.wakeup c.kill ()
 
 let die c =
   incr Stats.died;
-  Lwt.wakeup c.kill ();
+  stop c;
   creets := List.filter (fun other -> other != c) !creets;
   let elt = Html.To_dom.of_div c.elt in
   elt##.classList##add (Js.string "dead");
@@ -214,7 +217,7 @@ let die c =
     Lwt.return ())
 
 let grow c =
-  let elapsed = now () -. c.special_since in
+  let elapsed = Clock.now () -. c.special_since in
   let growths = Float.floor (elapsed /. Config.berserk_growth_interval) in
   c.diameter <- Config.creet_diameter *. (Config.berserk_growth ** growths);
   if c.diameter >= Config.creet_diameter *. Config.berserk_max_factor then die c
@@ -226,10 +229,10 @@ let update_state c =
   | Berserk -> infect_others c; grow c
   | Mean ->
     infect_others c;
-    if now () -. c.special_since >= Config.mean_lifetime then die c
+    if Clock.now () -. c.special_since >= Config.mean_lifetime then die c
 
 let rec live c =
-  if not c.dragged then begin
+  if not c.dragged && not !Clock.paused then begin
     move c;
     update_state c;
     render c
@@ -284,7 +287,7 @@ let drag board c ev =
 
 let handle_mouse board c =
   Lwt_js_events.mousedowns (Html.To_dom.of_div c.elt) (fun ev _ ->
-    if can_be_grabbed c then begin
+    if can_be_grabbed c && not !Clock.paused then begin
       Dom.preventDefault ev;
       drag board c ev
     end
@@ -305,9 +308,17 @@ let healthy_left () =
 let stop_all () =
   List.iter
     (fun c ->
-       Lwt.wakeup c.kill ();
+       stop c;
        c.dragged <- false;
        update_class c)
     !creets
+
+let remove_all () =
+  List.iter
+    (fun c ->
+       stop c;
+       Html.Manip.removeSelf c.elt)
+    !creets;
+  creets := []
 
 ]

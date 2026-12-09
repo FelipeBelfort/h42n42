@@ -29,17 +29,18 @@ let board () =
       [span [txt "Hospital"]];
   ]
 
-let%client start board layout =
+let%client start board main layout =
   Random.self_init ();
-  Lwt.async (fun () -> Game.run board layout)
+  Game.run board main layout
 
 let () =
   H42n42_app.register
     ~service:main_service
     (fun () () ->
        let b = board () in
-       let layout = div ~a:[a_class ["game"]] [b] in
-       let _ = [%client (start ~%b ~%layout : unit)] in
+       let main = div ~a:[a_class ["main"]] [b] in
+       let layout = div ~a:[a_class ["game"]] [main] in
+       let _ = [%client (start ~%b ~%main ~%layout : unit)] in
        Lwt.return
          (Eliom.Tools.F.html
             ~title:"H42N42"
