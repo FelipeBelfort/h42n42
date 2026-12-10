@@ -2,7 +2,9 @@
 
 > Simulate the life of a population of creatures threatened by a terrifying virus.
 
-**Status: work in progress.** Sections marked `TODO` will be completed as the project advances.
+![A game in progress](screenshots/game.png)
+
+**Status:** mandatory part complete. Bonuses: control panel (2), statistics and score (4), and graphics (1: images, shadows, particles, rotting death, responsive board). See [Bonuses](#bonuses).
 
 ## Description
 
@@ -121,7 +123,7 @@ The settings (project name, port, source list, directories) are the variables at
 - **Heal** a sick Creet by dropping it on the hospital (or below it, outside the play area). A sick Creet that wanders into the hospital by itself is not healed.
 - Berserk and mean Creets cannot be grabbed or healed.
 
-### Looks
+### Looks (bonus)
 
 Each state has its own picture, shown on a round plate with a coloured border and a shadow. A burst of yellow particles marks each new contamination. A berserk or mean Creet that dies rots in place: it turns brown-green, slumps, gives off stink clouds and fades away.
 
@@ -137,6 +139,14 @@ The board grows or shrinks to fill the window; the game itself does not change.
 ### Game over
 
 The game ends when no healthy Creet remains: everything freezes and a "GAME OVER" message shows how long the Creets survived. A healthy Creet held by the player still counts. "Play again" starts a new game with the current settings.
+
+### Keyboard shortcuts
+
+| Key | Action |
+|-----|--------|
+| P | Pause / resume |
+| R | Reset (new game with the current settings) |
+| S | Hide / show the statistics panel |
 
 ### Control panel (bonus)
 
@@ -164,6 +174,18 @@ A panel on the right of the board shows the live statistics and a chart of the p
 
 The game-over screen shows the final statistics, the details of the score, and the 5 best scores, kept in the browser (`localStorage`) between games.
 
+![The game-over screen](screenshots/game-over.png)
+
+## Bonuses
+
+| Bonus | Status | What is implemented |
+|-------|--------|---------------------|
+| 1. Advanced graphics | Done | A picture per Creet type, shadows, contamination particles, a green ring on healing, a rotting death animation, a board that scales to the window |
+| 2. Control panel | Done | Sliders for speed, contamination, birth rate, initial Creets, berserk and mean chances; Easy / Normal / Hard; pause (also automatic when the page loses focus); reset |
+| 3. Sound | Not done | |
+| 4. Statistics and score | Done | Live statistics panel with a population chart, score, detailed game-over screen, top-5 leaderboard in `localStorage` |
+| 5. Optimised collisions | Not done | |
+
 ## Project structure
 
 ```
@@ -185,6 +207,7 @@ The game-over screen shows the final statistics, the details of the score, and t
 ├── static/              # files served as-is (CSS, images)
 │   ├── css/h42n42.css
 │   └── images/          # Creets, river, hospital
+├── screenshots/         # pictures used in this README
 └── README.md
 ```
 

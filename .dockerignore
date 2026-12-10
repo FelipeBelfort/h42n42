@@ -6,6 +6,7 @@ Dockerfile
 docker-compose.yml
 DOCS
 README.md
+screenshots
 
 # Build output (rebuilt inside the image)
 obj
