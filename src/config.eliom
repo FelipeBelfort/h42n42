@@ -7,18 +7,23 @@
     hospital_height : int;
   }
 
-  (* pixels *)
+  (* board pixels; the board is scaled to fit the window *)
+  let board_width = 800
+  let board_height = 600
+
   let board = {
-    width = 800;
-    height = 600;
-    river_height = 60;
-    hospital_height = 80;
+    width = board_width;
+    height = board_height;
+    river_height = board_height / 10;
+    hospital_height = board_height * 2 / 15;
   }
 
+  let unit_size = float_of_int board_height
+
   let initial_creets = 5
-  let creet_diameter = 30.   (* pixels *)
-  let tick = 0.02            (* seconds between two steps *)
-  let creet_speed = 3.       (* pixels per step *)
+  let creet_diameter = unit_size *. 0.08
+  let tick = 0.02                         (* seconds between two steps *)
+  let creet_speed = unit_size *. 0.005    (* per step, at speed 1x *)
   let turn_chance = 0.004    (* per step *)
 
   let sick_speed_factor = 0.85
@@ -35,6 +40,9 @@
 
   let spawn_interval = 3.      (* seconds between two births *)
   let acceleration = 0.005     (* speed factor gained per second *)
+
+  let particles = 10           (* dots in a contamination burst *)
+  let particle_distance = unit_size *. 0.05
 
   let stats_refresh = 0.25     (* seconds between two dashboard updates *)
   let points_per_second = 10

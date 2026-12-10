@@ -1,5 +1,6 @@
 [%%client
 
+open Js_of_ocaml
 open Js_of_ocaml_lwt
 open Eliom.Content
 open Lwt.Syntax
@@ -75,6 +76,33 @@ and watch g board start =
     end
   end
 
+let page_padding = 32.
+let side_panel = 256.
+let min_board_beside_panel = 600.
+
+let fit board =
+  let b = Html.To_dom.of_div board in
+  let width = float_of_int b##.offsetWidth in
+  let height = float_of_int b##.offsetHeight in
+  let window_width =
+    float_of_int Dom_html.document##.documentElement##.clientWidth
+  in
+  let window_height = float_of_int Dom_html.window##.innerHeight in
+  let room_x =
+    let beside = window_width -. page_padding -. side_panel in
+    if beside >= min_board_beside_panel then beside
+    else window_width -. page_padding
+  in
+  let room_y =
+    window_height -. float_of_int b##.offsetTop -. page_padding /. 2.
+  in
+  let scale = Float.max 0.3 (Float.min (room_x /. width) (room_y /. height)) in
+  Creet.scale := scale;
+  let style = b##.style in
+  style##.transform := Js.string (Printf.sprintf "scale(%.3f)" scale);
+  style##.marginRight := Creet.px (-. (1. -. scale) *. width);
+  style##.marginBottom := Creet.px (-. (1. -. scale) *. height)
+
 let run board main layout =
   let (stats, refresh_stats) = Dashboard.create () in
   let controls =
@@ -85,6 +113,11 @@ let run board main layout =
   refresh := refresh_stats;
   Html.Manip.insertBefore ~before:board controls;
   Html.Manip.appendChild layout stats;
+  fit board;
+  Lwt.async (fun () ->
+    Lwt_js_events.onresizes (fun _ _ ->
+      fit board;
+      Lwt.return ()));
   start_game board
 
 ]

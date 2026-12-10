@@ -65,9 +65,9 @@ The Makefile wraps the Docker commands so they do not have to be typed in full:
 
 | Command | Equivalent |
 |---------|------------|
-| `make up` | `docker compose up --build` |
+| `make up` | `docker compose up --build -d` (builds, then runs in the background) |
 | `make down` | `docker compose down` |
-| `make logs` | `docker compose logs -f` |
+| `make logs` | `docker compose logs -f` (follow the server's output; Ctrl+C stops following, not the server) |
 | `make dclean` | `docker compose down --remove-orphans` |
 | `make dfclean` | `docker compose down --remove-orphans --rmi all` (also deletes the `h42n42` image) |
 | `make dre` | `dfclean` then `up` |
@@ -121,14 +121,18 @@ The settings (project name, port, source list, directories) are the variables at
 - **Heal** a sick Creet by dropping it on the hospital (or below it, outside the play area). A sick Creet that wanders into the hospital by itself is not healed.
 - Berserk and mean Creets cannot be grabbed or healed.
 
-### Colours
+### Looks
 
-| State | Colour |
-|-------|--------|
-| Healthy | Green |
-| Sick | Yellow |
-| Berserk | Purple |
-| Mean | Red |
+Each state has its own picture, shown on a round plate with a coloured border and a shadow. A burst of yellow particles marks each new contamination. A berserk or mean Creet that dies rots in place: it turns brown-green, slumps, gives off stink clouds and fades away.
+
+| State | Picture | Border |
+|-------|---------|--------|
+| Healthy | Salad | Green |
+| Sick | Cheese board | Yellow |
+| Berserk | Roast chicken | Purple |
+| Mean | Steak | Red |
+
+The board grows or shrinks to fill the window; the game itself does not change.
 
 ### Game over
 
@@ -138,8 +142,8 @@ The game ends when no healthy Creet remains: everything freezes and a "GAME OVER
 
 Above the board, a control panel changes the game while it runs:
 
-- **Sliders:** Creet speed, contamination chance, time between births, berserk and mean chances take effect immediately. The number of initial Creets applies from the next game.
-- **Difficulty:** Easy, Normal and Hard set all the sliders at once.
+- **Sliders:** Creet speed (0.5× to 2× the normal speed), contamination chance, time between births, berserk and mean chances take effect immediately. The number of initial Creets applies from the next game.
+- **Difficulty:** Easy, Normal and Hard set all the sliders at once (speed 0.7×, 1× and 1.3×).
 - **Pause / Resume** (key **P**): everything freezes, including the timers (sickness draws, berserk growth, mean lifetime, births, survival time). Creets cannot be grabbed while paused. The game also pauses by itself when you switch to another tab or window.
 - **Reset** (key **R**): starts a new game with the current settings.
 
@@ -179,7 +183,8 @@ The game-over screen shows the final statistics, the details of the score, and t
 │   ├── game.eliom       # births, speed-up, game over (client)
 │   └── h42n42.eliom     # the page and the client entry point
 ├── static/              # files served as-is (CSS, images)
-│   └── css/h42n42.css
+│   ├── css/h42n42.css
+│   └── images/          # Creets, river, hospital
 └── README.md
 ```
 

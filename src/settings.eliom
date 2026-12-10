@@ -10,7 +10,7 @@ type t = {
 }
 
 let normal = {
-  speed = Config.creet_speed;
+  speed = 1.;
   infection_chance = Config.infection_chance;
   spawn_interval = Config.spawn_interval;
   initial_creets = Config.initial_creets;
@@ -19,7 +19,7 @@ let normal = {
 }
 
 let easy = {
-  speed = 2.;
+  speed = 0.7;
   infection_chance = 0.01;
   spawn_interval = 2.;
   initial_creets = 8;
@@ -28,7 +28,7 @@ let easy = {
 }
 
 let hard = {
-  speed = 4.;
+  speed = 1.3;
   infection_chance = 0.04;
   spawn_interval = 5.;
   initial_creets = 3;

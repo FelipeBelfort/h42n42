@@ -7,31 +7,31 @@ open Eliom.Content
 type slider = {
   name : string;
   unit_text : string;
-  min : int;
-  max : int;
+  min : float;
+  max : float;
   step : float;
   get : Settings.t -> float;
   set : Settings.t -> float -> Settings.t;
 }
 
 let sliders = [
-  { name = "Speed"; unit_text = " px/step"; min = 1; max = 8; step = 0.5;
+  { name = "Speed"; unit_text = "×"; min = 0.5; max = 2.; step = 0.1;
     get = (fun s -> s.Settings.speed);
     set = (fun s v -> { s with Settings.speed = v }) };
-  { name = "Contamination"; unit_text = " %"; min = 0; max = 20; step = 0.5;
+  { name = "Contamination"; unit_text = " %"; min = 0.; max = 20.; step = 0.5;
     get = (fun s -> s.Settings.infection_chance *. 100.);
     set = (fun s v -> { s with Settings.infection_chance = v /. 100. }) };
-  { name = "Birth every"; unit_text = " s"; min = 1; max = 10; step = 0.5;
+  { name = "Birth every"; unit_text = " s"; min = 1.; max = 10.; step = 0.5;
     get = (fun s -> s.Settings.spawn_interval);
     set = (fun s v -> { s with Settings.spawn_interval = v }) };
-  { name = "Initial Creets (next game)"; unit_text = ""; min = 1; max = 20;
+  { name = "Initial Creets (next game)"; unit_text = ""; min = 1.; max = 20.;
     step = 1.;
     get = (fun s -> float_of_int s.Settings.initial_creets);
     set = (fun s v -> { s with Settings.initial_creets = int_of_float v }) };
-  { name = "Berserk chance"; unit_text = " %"; min = 0; max = 50; step = 1.;
+  { name = "Berserk chance"; unit_text = " %"; min = 0.; max = 50.; step = 1.;
     get = (fun s -> s.Settings.berserk_chance *. 100.);
     set = (fun s v -> { s with Settings.berserk_chance = v /. 100. }) };
-  { name = "Mean chance"; unit_text = " %"; min = 0; max = 50; step = 1.;
+  { name = "Mean chance"; unit_text = " %"; min = 0.; max = 50.; step = 1.;
     get = (fun s -> s.Settings.mean_chance *. 100.);
     set = (fun s v -> { s with Settings.mean_chance = v /. 100. }) };
 ]
@@ -45,8 +45,8 @@ let slider_row on_change spec =
   let input =
     Html.D.input ~a:[
       Html.D.a_input_type `Range;
-      Html.D.a_input_min (`Number spec.min);
-      Html.D.a_input_max (`Number spec.max);
+      Html.D.Unsafe.string_attrib "min" (Printf.sprintf "%g" spec.min);
+      Html.D.Unsafe.string_attrib "max" (Printf.sprintf "%g" spec.max);
       Html.D.a_step (Some spec.step);
     ] ()
   in

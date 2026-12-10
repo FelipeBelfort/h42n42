@@ -27,6 +27,8 @@ let creets : t list ref = ref []
 
 let speed_factor = ref 1.
 
+let scale = ref 1.
+
 let px v = Js.string (Printf.sprintf "%.2fpx" v)
 
 let render c =
@@ -55,7 +57,34 @@ let count_change c state =
   | Mean -> incr Stats.mean
   | Healthy | Sick -> ()
 
+let particle c i =
+  let angle =
+    2. *. Float.pi *. float_of_int i /. float_of_int Config.particles
+    +. Random.float 0.5
+  in
+  let distance = Config.particle_distance *. (0.6 +. Random.float 0.6) in
+  let style =
+    Printf.sprintf "left: %.1fpx; top: %.1fpx; --dx: %.1fpx; --dy: %.1fpx"
+      c.x c.y (distance *. cos angle) (distance *. sin angle)
+  in
+  let elt =
+    Html.To_dom.of_div
+      (Html.D.div ~a:[Html.D.a_class ["particle"]; Html.D.a_style style] [])
+  in
+  Lwt.async (fun () ->
+    let* _ = Lwt_js_events.make_event Dom_html.Event.animationend elt in
+    Js.Opt.iter elt##.parentNode (fun parent -> Dom.removeChild parent elt);
+    Lwt.return ());
+  elt
+
+let burst c =
+  Js.Opt.iter (Html.To_dom.of_div c.elt)##.parentNode (fun board ->
+    for i = 1 to Config.particles do
+      Dom.appendChild board (particle c i)
+    done)
+
 let set_state c state =
+  if c.state = Healthy && state <> Healthy then burst c;
   count_change c state;
   c.state <- state;
   update_class c;
@@ -157,7 +186,7 @@ let chase c =
   | None -> turn_randomly c
 
 let speed c =
-  let base = !Settings.current.speed in
+  let base = Config.creet_speed *. !Settings.current.speed in
   match c.state with
   | Healthy -> base
   | Sick | Berserk | Mean -> base *. Config.sick_speed_factor
@@ -212,7 +241,7 @@ let die c =
   let elt = Html.To_dom.of_div c.elt in
   elt##.classList##add (Js.string "dead");
   Lwt.async (fun () ->
-    let* _ = Lwt_js_events.transitionend elt in
+    let* _ = Lwt_js_events.make_event Dom_html.Event.animationend elt in
     Html.Manip.removeSelf c.elt;
     Lwt.return ())
 
@@ -251,9 +280,9 @@ let can_be_grabbed c =
 let board_coords board ev =
   let b = Html.To_dom.of_div board in
   let rect = b##getBoundingClientRect in
-  let x = Js.to_float ev##.clientX -. Js.to_float rect##.left
+  let x = (Js.to_float ev##.clientX -. Js.to_float rect##.left) /. !scale
           -. float_of_int b##.clientLeft in
-  let y = Js.to_float ev##.clientY -. Js.to_float rect##.top
+  let y = (Js.to_float ev##.clientY -. Js.to_float rect##.top) /. !scale
           -. float_of_int b##.clientTop in
   (x, y)
 
